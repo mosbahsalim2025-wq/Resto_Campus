@@ -1,0 +1,7 @@
+
+.sidebar, .topbar, .toasts, .table-tools, .page-actions, .pager-nav, .row-actions, .section-bar .seg, .card-head .icon-btn { display: none !important; }
+.app { display: block; }
+.view { max-width: none; padding: 0; }
+body { background: #fff; }
+.card { break-inside: avoid; box-shadow: none; }
+.hbar-fill, .split span, .legend i, .split-list i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }

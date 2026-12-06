@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion | Resto Campus</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="login">
+    <section class="login-side">
+      <div class="brand"><i data-logo></i><span class="brand-name">Resto Campus</span></div>
+      <div class="login-tray" aria-hidden="true">
+        <div><i data-icon="utensils"></i></div>
+        <div><i data-icon="salad"></i></div>
+        <div><i data-icon="cake-slice"></i></div>
+        <div><i data-icon="cup-soda"></i></div>
+      </div>
+      <div>
+        <h1>Le restaurant universitaire, sur un plateau.</h1>
+        <p>Consultez les menus, réservez vos repas et suivez vos crédits au même endroit.</p>
+      </div>
+    </section>
+
+    <main class="login-main">
+      <div class="login-box">
+        <div class="brand login-brand"><i data-logo></i><span class="brand-name">Resto Campus</span></div>
+        <h2>Connexion</h2>
+        <p>Choisissez votre espace et identifiez-vous.</p>
+        <div id="roleChoice"></div>
+
+        <form id="loginForm">
+          <div class="notice notice-bad form-alert" role="alert" hidden><i data-icon="circle-alert"></i><span></span></div>
+          <div class="field" data-field="email">
+            <label for="email">Adresse e-mail</label>
+            <div class="input-wrap"><i data-icon="mail"></i><input type="email" id="email" name="email" class="input" placeholder="prenom.nom@etudiant.tn" required autocomplete="email"></div>
+            <p class="field-error"></p>
+          </div>
+          <div class="field" data-field="motDePasse">
+            <label for="password">Mot de passe</label>
+            <div class="input-wrap"><i data-icon="lock"></i><input type="password" id="password" name="motDePasse" class="input has-reveal" required autocomplete="current-password"><button type="button" class="icon-btn reveal" data-action="reveal-password" aria-label="Afficher le mot de passe"></button></div>
+            <p class="field-error"></p>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block"><span>Se connecter</span></button>
+        </form>
+
+        <!-- Comptes de démonstration : supprimer ce bloc avant une mise en production -->
+        <div class="login-demo">
+          <p>Comptes de démonstration</p>
+          <div>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="fill-demo" data-role="ETUDIANT" data-email="sami.trabelsi@etudiant.tn" data-password="password">Étudiant (Sami)</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="fill-demo" data-role="ADMIN" data-email="admin@uniresto.tn" data-password="admin123">Administrateur</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/core/icons.js"></script>
+  <script src="js/core/ui.js"></script>
+  <script src="js/core/components.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>
