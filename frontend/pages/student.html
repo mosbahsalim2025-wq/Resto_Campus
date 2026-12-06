@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniResto — Espace Étudiant</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- BARRE LATÉRALE (Sidebar Étudiant) -->
+    <aside class="sidebar" id="mainSidebar">
+      <div class="sidebar-header">
+        <div class="logo-badge">🍽️</div>
+        <div>
+          <div class="brand-title">UniResto</div>
+          <div class="brand-sub">Espace Étudiant</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" id="navMenu" onclick="switchTab('menu')">
+          <span class="icon">📅</span>
+          <span>Menu de la semaine</span>
+        </button>
+        <button class="nav-item" id="navCommande" onclick="switchTab('commande')">
+          <span class="icon">🛒</span>
+          <span>Choisir mes repas</span>
+          <span class="nav-badge" id="cartBadge" style="display:none;">0</span>
+        </button>
+        <button class="nav-item" id="navCredits" onclick="switchTab('credits')">
+          <span class="icon">💳</span>
+          <span>Mes crédits</span>
+        </button>
+        <button class="nav-item" id="navRepas" onclick="switchTab('repas')">
+          <span class="icon">🍲</span>
+          <span>Mes commandes</span>
+        </button>
+        <button class="nav-item" id="navPromos" onclick="switchTab('promos')">
+          <span class="icon">🏷️</span>
+          <span>Promos &amp; Événements</span>
+        </button>
+        <button class="nav-item" id="navProfil" onclick="switchTab('profil')">
+          <span class="icon">⚙️</span>
+          <span>Paramètres</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary btn-sm" onclick="logout()" style="width:100%;">
+          🚪 Déconnexion
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="main-content">
+
+      <!-- Barre d'état supérieure — Hero gradient -->
+      <header class="top-bar">
+        <div class="user-badge-group">
+          <div class="avatar-circle" id="userAvatar">E</div>
+          <div>
+            <div id="userName" style="font-weight:700; font-size:16px;">Chargement...</div>
+            <div id="userMatricule" style="font-size:12px; color:rgba(255,255,255,0.7);">Matricule: -</div>
+          </div>
+        </div>
+
+        <div class="top-bar-right">
+          <div class="credit-pill">
+            <span>💳 Solde :</span>
+            <span class="val" id="userSolde">0</span>
+            <span>crédits</span>
+          </div>
+          <button class="dark-toggle" id="darkToggleBtn" onclick="ThemeManager.toggle()" title="Mode sombre / clair">🌙</button>
+        </div>
+      </header>
+
+      <!-- ====================================================================
+           ONGLET 1 : MENU DE LA SEMAINE
+           ==================================================================== -->
+      <section id="tab-menu" class="tab-pane">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 style="font-size:22px; font-weight:800;">Menu de la semaine</h2>
+            <p style="color:var(--text-muted); font-size:13px;">Consultez les menus proposés chaque jour pour les services Déjeuner et Dîner.</p>
+          </div>
+          <button class="btn btn-primary" onclick="switchTab('commande')">
+            🛒 Composer un plateau repas
+          </button>
+        </div>
+
+        <!-- Jours de la semaine -->
+        <div class="day-tabs" id="menuDayTabs"></div>
+
+        <!-- Sélecteur de service -->
+        <div class="service-selector">
+          <button class="service-pill active" id="btnServiceDej" onclick="selectMenuService('DEJEUNER')">☀️ Déjeuner</button>
+          <button class="service-pill" id="btnServiceDin" onclick="selectMenuService('DINER')">🌙 Dîner</button>
+        </div>
+
+        <!-- Barre de recherche dans le menu -->
+        <div class="menu-search-bar">
+          <div class="menu-search-wrap" style="width:100%; max-width:320px;">
+            <input class="menu-search-input" id="menuSearchInput" type="search"
+              placeholder="Rechercher un repas..." oninput="filterMenuMeals(this.value)">
+          </div>
+        </div>
+
+        <!-- Grille des repas -->
+        <div class="meals-grid" id="menuMealsGrid"></div>
+      </section>
+
+      <!-- ====================================================================
+           ONGLET 2 : CHOIX DES REPAS & COMMANDE
+           ==================================================================== -->
+      <section id="tab-commande" class="tab-pane" style="display:none;">
+        <h2 style="font-size:22px; font-weight:800; margin-bottom:8px;">Choisir et combiner mes repas</h2>
+        <p style="color:var(--text-muted); font-size:13px; margin-bottom:24px;">Composez votre plateau (entrée, plat, dessert, boisson). Les promotions sont appliquées automatiquement.</p>
+
+        <div class="tab-commande-grid" style="display:grid; grid-template-columns:2fr 1fr; gap:28px;">
+          <!-- Colonne gauche -->
+          <div>
+            <div class="card" style="margin-bottom:20px;">
+              <h3 style="font-size:16px; font-weight:700; margin-bottom:14px;">1. Choisir le menu du service</h3>
+              <div style="display:flex; gap:14px; flex-wrap:wrap;">
+                <div style="flex:1; min-width:180px;">
+                  <label class="form-label">Date du repas</label>
+                  <select id="cmdDateSelect" class="form-control" onchange="onCmdDateOrServiceChange()"></select>
+                </div>
+                <div style="flex:1; min-width:180px;">
+                  <label class="form-label">Service</label>
+                  <select id="cmdServiceSelect" class="form-control" onchange="onCmdDateOrServiceChange()">
+                    <option value="DEJEUNER">Déjeuner</option>
+                    <option value="DINER">Dîner</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:16px; font-weight:700; margin-bottom:14px;">2. Repas disponibles au catalogue</h3>
+              <div class="meals-grid" id="cmdAvailableMeals">
+                <p style="color:var(--text-muted);">Sélectionnez une date et un service pour voir les repas.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Colonne droite : Panier -->
+          <div>
+            <div class="card" style="position:sticky; top:24px;">
+              <h3 style="font-size:18px; font-weight:800; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between;">
+                <span>🛒 Ma sélection</span>
+                <span id="cartCountHeader" class="badge badge-primary" style="font-size:12px; display:none;">0 article</span>
+              </h3>
+
+              <div id="cmdCartList" style="min-height:120px; border-bottom:1px dashed var(--border); padding-bottom:16px; margin-bottom:16px;">
+                <p style="color:var(--text-muted); font-size:13px; text-align:center; padding-top:30px;">
+                  Aucun repas sélectionné.<br>Cliquez sur "+ Ajouter" pour composer votre plateau.
+                </p>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; font-size:15px; margin-bottom:8px;">
+                <span style="color:var(--text-muted);">Total :</span>
+                <span id="cmdTotalVal" style="font-weight:800; font-size:18px; color:var(--primary);">0 cr.</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:20px;">
+                <span style="color:var(--text-muted);">Solde après :</span>
+                <span id="cmdSoldeApresVal" style="font-weight:700;">- cr.</span>
+              </div>
+
+              <button id="btnConfirmerCommande" class="btn btn-success" style="width:100%; padding:12px; font-size:15px;" onclick="showConfirmationModal()" disabled>
+                ✓ Confirmer mon plateau
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           ONGLET 3 : HISTORIQUE DES CRÉDITS
+           ==================================================================== -->
+      <section id="tab-credits" class="tab-pane" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 style="font-size:22px; font-weight:800;">Historique de mes crédits</h2>
+            <p style="color:var(--text-muted); font-size:13px;">Tous les mouvements de votre compte (repas, recharges, remboursements).</p>
+          </div>
+          <button class="btn btn-secondary" onclick="window.print()" title="Imprimer l'historique">🖨️ Imprimer</button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Date &amp; Heure</th>
+                <th>Opération</th>
+                <th>Motif</th>
+                <th style="text-align:right;">Montant</th>
+                <th style="text-align:right;">Solde après</th>
+              </tr>
+            </thead>
+            <tbody id="creditsTableBody">
+              <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           ONGLET 4 : HISTORIQUE DES COMMANDES DE REPAS
+           ==================================================================== -->
+      <section id="tab-repas" class="tab-pane" style="display:none;">
+        <h2 style="font-size:22px; font-weight:800; margin-bottom:8px;">Historique de mes commandes</h2>
+        <p style="color:var(--text-muted); font-size:13px; margin-bottom:20px;">Consultez vos commandes et annulez un choix jusqu'à la veille du service avec remboursement automatique.</p>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>N° Commande</th>
+                <th>Date de commande</th>
+                <th>Lignes de repas</th>
+                <th style="text-align:right;">Total crédits</th>
+                <th>Statut</th>
+                <th style="text-align:center;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="commandesTableBody">
+              <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           ONGLET 5 : PROMOTIONS & ÉVÉNEMENTS
+           ==================================================================== -->
+      <section id="tab-promos" class="tab-pane" style="display:none;">
+        <h2 style="font-size:22px; font-weight:800; margin-bottom:8px;">Promotions en cours &amp; Événements</h2>
+        <p style="color:var(--text-muted); font-size:13px; margin-bottom:24px;">Profitez des offres spéciales et ne manquez aucun événement du campus.</p>
+
+        <h3 style="font-size:17px; font-weight:700; margin-bottom:14px;">🏷️ Promotions actives</h3>
+        <div class="meals-grid" id="studentPromosGrid" style="margin-bottom:32px;"></div>
+
+        <h3 style="font-size:17px; font-weight:700; margin-bottom:14px;">🎉 Événements à venir</h3>
+        <div class="meals-grid" id="studentEventsGrid"></div>
+      </section>
+
+      <!-- ====================================================================
+           ONGLET 6 : PARAMÈTRES DU PROFIL
+           ==================================================================== -->
+      <section id="tab-profil" class="tab-pane" style="display:none;">
+        <h2 style="font-size:22px; font-weight:800; margin-bottom:8px;">Paramètres de mon compte</h2>
+        <p style="color:var(--text-muted); font-size:13px; margin-bottom:24px;">Modifiez vos informations personnelles et votre mot de passe.</p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; flex-wrap:wrap;">
+          <!-- Formulaire Identité -->
+          <div class="card">
+            <h3 style="font-size:16px; font-weight:700; margin-bottom:16px;">👤 Identité</h3>
+            <form onsubmit="handleUpdateName(event)">
+              <div class="form-group">
+                <label class="form-label">Nom</label>
+                <input type="text" id="profilNom" class="form-control" required maxlength="60">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Prénom</label>
+                <input type="text" id="profilPrenom" class="form-control" required maxlength="60">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Adresse e-mail (fixe)</label>
+                <input type="email" id="profilEmail" class="form-control" disabled style="background:var(--surface-alt);">
+              </div>
+              <button type="submit" class="btn btn-primary">💾 Enregistrer les modifications</button>
+            </form>
+          </div>
+
+          <!-- Formulaire Mot de passe -->
+          <div class="card">
+            <h3 style="font-size:16px; font-weight:700; margin-bottom:16px;">🔐 Sécurité</h3>
+            <form onsubmit="handleUpdatePassword(event)">
+              <div class="form-group">
+                <label class="form-label">Ancien mot de passe</label>
+                <input type="password" id="profilAncienMdp" class="form-control" required placeholder="••••••••">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nouveau mot de passe (min. 8 caractères)</label>
+                <input type="password" id="profilNouveauMdp" class="form-control" required minlength="8" placeholder="••••••••">
+              </div>
+              <button type="submit" class="btn btn-primary">🔑 Changer mon mot de passe</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ====================================================================
+       MODAL : Confirmation de commande (Reçu)
+       ==================================================================== -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">✅ Confirmer votre plateau</span>
+        <button class="modal-close" onclick="closeConfirmModal()" aria-label="Fermer">✕</button>
+      </div>
+      <div id="confirmModalBody"></div>
+      <div style="display:flex; gap:12px; margin-top:24px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="closeConfirmModal()">Annuler</button>
+        <button class="btn btn-success" style="flex:2;" id="btnFinalConfirm" onclick="confirmerCommande()">
+          ✓ Valider la commande
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL : Reçu après commande
+       ==================================================================== -->
+  <div class="modal-backdrop" id="receiptModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">🎉 Commande confirmée !</span>
+        <button class="modal-close" onclick="closeReceiptModal()" aria-label="Fermer">✕</button>
+      </div>
+      <div id="receiptModalBody"></div>
+      <div style="display:flex; gap:12px; margin-top:24px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="closeReceiptModal(); switchTab('repas');">
+          📋 Voir mes commandes
+        </button>
+        <button class="btn btn-secondary" style="flex:1;" onclick="closeReceiptModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/student.js"></script>
+</body>
+</html>

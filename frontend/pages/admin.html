@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniResto — Espace Administration</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- BARRE LATÉRALE (Sidebar Admin) -->
+    <aside class="sidebar" id="mainSidebar">
+      <div class="sidebar-header">
+        <div class="logo-badge" style="background: linear-gradient(135deg, #1e3a8a, #0f172a);">🛡️</div>
+        <div>
+          <div class="brand-title">UniResto</div>
+          <div class="brand-sub">Administration</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" id="navDashboard" onclick="switchAdminTab('dashboard')">
+          <span class="icon">📊</span>
+          <span>Tableau de bord</span>
+        </button>
+        <button class="nav-item" id="navEtudiants" onclick="switchAdminTab('etudiants')">
+          <span class="icon">🎓</span>
+          <span>Étudiants</span>
+        </button>
+        <button class="nav-item" id="navCredits" onclick="switchAdminTab('credits')">
+          <span class="icon">💳</span>
+          <span>Gestion des Crédits</span>
+        </button>
+        <button class="nav-item" id="navRepas" onclick="switchAdminTab('repas')">
+          <span class="icon">🍲</span>
+          <span>Catalogue Repas</span>
+        </button>
+        <button class="nav-item" id="navMenus" onclick="switchAdminTab('menus')">
+          <span class="icon">📅</span>
+          <span>Menus de la semaine</span>
+        </button>
+        <button class="nav-item" id="navPromos" onclick="switchAdminTab('promos')">
+          <span class="icon">🏷️</span>
+          <span>Promotions</span>
+        </button>
+        <button class="nav-item" id="navEvenements" onclick="switchAdminTab('evenements')">
+          <span class="icon">🎉</span>
+          <span>Événements</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary btn-sm" onclick="logoutAdmin()" style="width: 100%;">
+          🚪 Déconnexion
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="main-content">
+
+      <!-- Header supérieur — gradient hero -->
+      <header class="top-bar">
+        <div class="user-badge-group">
+          <div class="avatar-circle">🛡️</div>
+          <div>
+            <div id="adminName" style="font-weight:700; font-size:16px;">Administrateur</div>
+            <div id="adminRole" style="font-size:12px; color:rgba(255,255,255,0.7);">Restaurant Universitaire</div>
+          </div>
+        </div>
+        <div class="top-bar-right">
+          <span class="badge" style="background:rgba(255,255,255,0.2); color:white; font-size:13px; padding:6px 14px; border:1px solid rgba(255,255,255,0.3);">
+            🛡️ Administrateur
+          </span>
+          <button class="dark-toggle" id="darkToggleBtn" onclick="ThemeManager.toggle()" title="Mode sombre / clair">🌙</button>
+        </div>
+      </header>
+
+      <!-- ====================================================================
+           1. TABLEAU DE BORD (DASHBOARD KPIs)
+           ==================================================================== -->
+      <section id="tab-dashboard" class="tab-pane">
+        <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 20px;">Tableau de bord de gestion</h2>
+
+        <!-- Grille des KPIs avec accents colorés -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-inner">
+              <div class="kpi-icon bg-blue">🎓</div>
+              <div>
+                <div class="kpi-title">Étudiants Inscrits</div>
+                <div class="kpi-value" id="kpiEtudiants">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-green">
+            <div class="kpi-inner">
+              <div class="kpi-icon bg-green">💳</div>
+              <div>
+                <div class="kpi-title">Crédits Distribués</div>
+                <div class="kpi-value" id="kpiCredits">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-orange">
+            <div class="kpi-inner">
+              <div class="kpi-icon bg-orange">🛒</div>
+              <div>
+                <div class="kpi-title">Commandes Servies</div>
+                <div class="kpi-value" id="kpiCommandes">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-purple">
+            <div class="kpi-inner">
+              <div class="kpi-icon bg-purple">🍲</div>
+              <div>
+                <div class="kpi-title">Repas Actifs</div>
+                <div class="kpi-value" id="kpiRepas">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top 5 Repas populaires -->
+        <div class="card" style="margin-top: 24px;">
+          <h3 style="font-size: 17px; font-weight: 700; margin-bottom: 16px;">Repas les plus choisis par les étudiants</h3>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nom du plat</th>
+                  <th>Catégorie</th>
+                  <th style="text-align: right;">Total sélections</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardTopRepas">
+                <tr><td colspan="3" style="text-align:center;">Chargement des statistiques...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           2. ÉTUDIANTS (Maquette 8.6 & UC-08)
+           ==================================================================== -->
+      <section id="tab-etudiants" class="tab-pane" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div>
+            <h2 style="font-size: 22px; font-weight: 800;">Gestion des Étudiants</h2>
+            <p style="color: var(--text-muted); font-size: 13px;">Recherchez, créez, suspendez ou gérez les comptes étudiants.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModalCreateEtudiant()">
+            + Nouvel étudiant
+          </button>
+        </div>
+
+        <!-- Filtres de recherche -->
+        <div class="card" style="margin-bottom: 20px; padding: 16px;">
+          <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+            <input type="text" id="searchEtuInput" class="form-control" style="flex: 2; min-width: 200px;" placeholder="Rechercher par nom, prénom, matricule ou email..." oninput="filterEtudiants()">
+            <select id="filterEtuStatut" class="form-control" style="flex: 1; min-width: 140px;" onchange="filterEtudiants()">
+              <option value="">Tous les statuts</option>
+              <option value="ACTIF">Actif</option>
+              <option value="SUSPENDU">Suspendu</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Matricule</th>
+                <th>Nom & Prénom</th>
+                <th>Adresse e-mail</th>
+                <th style="text-align: right;">Solde</th>
+                <th>Statut</th>
+                <th style="text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="etudiantsTableBody">
+              <tr><td colspan="6" style="text-align:center;">Chargement...</td></tr>
+            </tbody>
+          </table>
+          <div class="pagination" id="etudiantsPagination"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           3. GESTION DES CRÉDITS (Maquette 8.6 & UC-09)
+           ==================================================================== -->
+      <section id="tab-credits" class="tab-pane" style="display: none;">
+        <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 8px;">Ajustement des crédits étudiants</h2>
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 24px;">Ajoutez ou retirez des crédits avec traçabilité et motif obligatoire (RG-12, RG-13).</p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px;">
+          <!-- Formulaire d'ajustement -->
+          <div class="card">
+            <h3 style="font-size: 17px; font-weight: 700; margin-bottom: 16px;">Ajuster les crédits</h3>
+            <form onsubmit="handleAjusterCredits(event)">
+              <div class="form-group">
+                <label class="form-label">Sélectionner un étudiant</label>
+                <select id="creditSelectEtudiant" class="form-control" required onchange="onCreditStudentSelected()"></select>
+              </div>
+
+              <div id="creditCurrentSoldeInfo" style="margin-bottom: 16px; padding: 12px; background: var(--surface-alt); border-radius: var(--radius-md); font-size: 14px; display: none;">
+                Solde actuel : <strong id="creditCurrentSoldeVal">0</strong> crédits
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Montant (positif = ajout, négatif = retrait)</label>
+                <input type="number" id="creditMontantInput" class="form-control" required placeholder="Ex: 20 ou -10">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Motif obligatoire (RG-13)</label>
+                <input type="text" id="creditMotifInput" class="form-control" required placeholder="Ex: Recharge bourse universitaire sem. 1" maxlength="200">
+              </div>
+
+              <button type="submit" class="btn btn-success" style="width: 100%; padding: 12px;">
+                Valider l'opération de crédit
+              </button>
+            </form>
+          </div>
+
+          <!-- Mouvements récents de l'étudiant sélectionné -->
+          <div class="card">
+            <h3 style="font-size: 17px; font-weight: 700; margin-bottom: 16px;">Historique récent de l'étudiant</h3>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Motif</th>
+                    <th style="text-align: right;">Montant</th>
+                    <th style="text-align: right;">Solde après</th>
+                  </tr>
+                </thead>
+                <tbody id="creditStudentTxHistory">
+                  <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Sélectionnez un étudiant</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           4. REPAS (CATALOGUE)
+           ==================================================================== -->
+      <section id="tab-repas" class="tab-pane" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div>
+            <h2 style="font-size: 22px; font-weight: 800;">Catalogue des Repas</h2>
+            <p style="color: var(--text-muted); font-size: 13px;">Gérez les entrées, plats, desserts et boissons avec leur coût en crédits.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModalCreateRepas()">
+            + Nouveau repas
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Catégorie</th>
+                <th>Description</th>
+                <th style="text-align: right;">Coût (crédits)</th>
+                <th>Statut</th>
+                <th style="text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="repasTableBody">
+              <tr><td colspan="6" style="text-align:center;">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           5. MENUS DE LA SEMAINE (Maquette 8.7 & UC-10)
+           ==================================================================== -->
+      <section id="tab-menus" class="tab-pane" style="display: none;">
+        <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 8px;">Composer un Menu du Jour</h2>
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 24px;">Composez le menu du déjeuner ou dîner en associant les repas du catalogue.</p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px;">
+          <!-- Formulaire composition -->
+          <div class="card">
+            <h3 style="font-size: 17px; font-weight: 700; margin-bottom: 16px;">Créer ou modifier un menu</h3>
+            <form onsubmit="handleSaveMenu(event)">
+              <div class="form-group">
+                <label class="form-label">Date du menu</label>
+                <input type="date" id="menuDateInput" class="form-control" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Service</label>
+                <select id="menuServiceInput" class="form-control" required>
+                  <option value="DEJEUNER">Déjeuner</option>
+                  <option value="DINER">Dîner</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Repas à inclure au menu (sélection multiple)</label>
+                <div id="menuRepasList" style="max-height: 240px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+                  <!-- Checkboxes repas générées par JS -->
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">
+                Enregistrer et publier le menu
+              </button>
+            </form>
+          </div>
+
+          <!-- Menus existants cette semaine -->
+          <div class="card">
+            <h3 style="font-size: 17px; font-weight: 700; margin-bottom: 16px;">Menus de la semaine</h3>
+            <div id="adminWeekMenusList" style="display: flex; flex-direction: column; gap: 14px;">
+              <p style="color: var(--text-muted);">Chargement...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           6. PROMOTIONS
+           ==================================================================== -->
+      <section id="tab-promos" class="tab-pane" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div>
+            <h2 style="font-size: 22px; font-weight: 800;">Gestion des Promotions</h2>
+            <p style="color: var(--text-muted); font-size: 13px;">Appliquez des réductions en % sur un repas ciblé ou sur tous les repas (RG-11).</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModalCreatePromo()">
+            + Nouvelle promotion
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Titre</th>
+                <th>Réduction</th>
+                <th>Période</th>
+                <th>Repas ciblé</th>
+                <th>Statut</th>
+                <th style="text-align: center;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="promosTableBody">
+              <tr><td colspan="6" style="text-align:center;">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           7. ÉVÉNEMENTS
+           ==================================================================== -->
+      <section id="tab-evenements" class="tab-pane" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div>
+            <h2 style="font-size: 22px; font-weight: 800;">Gestion des Événements</h2>
+            <p style="color: var(--text-muted); font-size: 13px;">Planifiez des journées spéciales ou repas thématiques pour les étudiants.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModalCreateEvent()">
+            + Nouvel événement
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Titre</th>
+                <th>Date & Heure</th>
+                <th>Lieu</th>
+                <th>Description</th>
+                <th style="text-align: center;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTableBody">
+              <tr><td colspan="5" style="text-align:center;">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL : Créer Étudiant -->
+  <div class="modal-backdrop" id="modalCreateEtudiant">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Créer un nouveau compte étudiant</h3>
+        <button class="modal-close" onclick="closeModal('modalCreateEtudiant')">✕</button>
+      </div>
+      <form onsubmit="handleCreateEtudiant(event)">
+        <div class="form-group">
+          <label class="form-label">Matricule</label>
+          <input type="text" id="newEtuMatricule" class="form-control" required placeholder="Ex: ETU-2026-042">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nom</label>
+          <input type="text" id="newEtuNom" class="form-control" required maxlength="60">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prénom</label>
+          <input type="text" id="newEtuPrenom" class="form-control" required maxlength="60">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Adresse e-mail universitaire</label>
+          <input type="email" id="newEtuEmail" class="form-control" required placeholder="etudiant@domaine.tn">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mot de passe provisoire (min. 8 car.)</label>
+          <input type="password" id="newEtuPassword" class="form-control" required minlength="8" value="password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Créer l'étudiant</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : Créer / Modifier Repas -->
+  <div class="modal-backdrop" id="modalCreateRepas">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Nouveau repas au catalogue</h3>
+        <button class="modal-close" onclick="closeModal('modalCreateRepas')">✕</button>
+      </div>
+      <form onsubmit="handleCreateRepas(event)">
+        <div class="form-group">
+          <label class="form-label">Nom du plat</label>
+          <input type="text" id="newRepasNom" class="form-control" required maxlength="100" placeholder="Ex: Couscous au Poisson">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catégorie</label>
+          <select id="newRepasCategorie" class="form-control" required>
+            <option value="ENTREE">Entrée</option>
+            <option value="PLAT" selected>Plat principal</option>
+            <option value="DESSERT">Dessert</option>
+            <option value="BOISSON">Boisson</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Coût en crédits (strictement > 0, RG-04)</label>
+          <input type="number" id="newRepasCout" class="form-control" required min="1" value="4">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea id="newRepasDesc" class="form-control" rows="3" placeholder="Ingrédients et préparation"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Enregistrer le repas</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : Créer Promotion -->
+  <div class="modal-backdrop" id="modalCreatePromo">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Créer une promotion</h3>
+        <button class="modal-close" onclick="closeModal('modalCreatePromo')">✕</button>
+      </div>
+      <form onsubmit="handleCreatePromo(event)">
+        <div class="form-group">
+          <label class="form-label">Titre de la promotion</label>
+          <input type="text" id="newPromoTitre" class="form-control" required placeholder="Ex: Semaine du Patrimoine">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Taux de réduction (1 à 100 %)</label>
+          <input type="number" id="newPromoTaux" class="form-control" required min="1" max="100" value="20">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Repas ciblé (optionnel : laisser vide pour tous)</label>
+          <select id="newPromoRepasSelect" class="form-control">
+            <option value="">Tous les repas (générale)</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 12px;">
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Date début</label>
+            <input type="date" id="newPromoDebut" class="form-control" required>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Date fin</label>
+            <input type="date" id="newPromoFin" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <input type="text" id="newPromoDesc" class="form-control" placeholder="Détails de l'offre">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Créer la promotion</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : Créer Événement -->
+  <div class="modal-backdrop" id="modalCreateEvent">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Créer un événement</h3>
+        <button class="modal-close" onclick="closeModal('modalCreateEvent')">✕</button>
+      </div>
+      <form onsubmit="handleCreateEvent(event)">
+        <div class="form-group">
+          <label class="form-label">Titre</label>
+          <input type="text" id="newEventTitre" class="form-control" required placeholder="Ex: Buffet de rupture du jeûne">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date et Heure</label>
+          <input type="datetime-local" id="newEventDate" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lieu</label>
+          <input type="text" id="newEventLieu" class="form-control" placeholder="Ex: Salle polyvalente du restaurant">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea id="newEventDesc" class="form-control" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Publier l'événement</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Configuration de la base de données MySQL
+# Copier ce fichier en config.properties et renseigner vos identifiants
+db.url=jdbc:mysql://localhost:3306/uniresto?useSSL=false&serverTimezone=Africa/Tunis&characterEncoding=UTF-8
+db.user=uniresto_app
+db.password=VOTRE_MOT_DE_PASSE
+
+# Configuration de l'application
+app.upload.dir=uploads/
+app.photo.max_size=2097152

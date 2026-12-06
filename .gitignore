@@ -1,0 +1,24 @@
+# === Java / Maven ===
+backend/target/
+*.class
+*.jar
+*.war
+*.log
+*.iml
+.idea/
+*.swp
+*~
+
+# === Config secrets ===
+backend/src/main/resources/config.properties
+
+# === Frontend ===
+node_modules/
+
+# === OS ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Uploads ===
+uploads/

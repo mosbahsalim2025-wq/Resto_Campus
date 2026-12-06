@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniResto — Connexion</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .login-logo-wrap { text-align: center; margin-bottom: 28px; }
+    .login-logo-wrap .logo-badge { margin: 0 auto 14px; width: 60px; height: 60px; font-size: 28px; box-shadow: 0 8px 24px rgba(37,99,235,0.3); }
+    .login-logo-wrap h1 { font-size: 28px; font-weight: 900; color: var(--primary-dark); letter-spacing: -0.5px; }
+    .login-logo-wrap p  { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+    .demo-accounts {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--border);
+      text-align: center;
+    }
+    .demo-accounts p { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+    .demo-btn-group  { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+    .input-icon-wrap { position: relative; }
+    .input-icon-wrap .input-icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      font-size: 15px; pointer-events: none;
+    }
+    .input-icon-wrap .form-control { padding-left: 36px; }
+
+    .btn-login-submit {
+      width: 100%; padding: 13px; font-size: 15px; margin-top: 8px;
+      border-radius: var(--radius-md); font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), #4338ca);
+      color: white; border: none; cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+    }
+    .btn-login-submit:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-login-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  </style>
+</head>
+<body class="login-page">
+
+  <!-- Cercles décoratifs de fond -->
+  <div class="login-bg-circles">
+    <span></span><span></span><span></span>
+  </div>
+
+  <div class="login-card">
+    <!-- Logo & Titre -->
+    <div class="login-logo-wrap">
+      <div class="logo-badge">🍽️</div>
+      <h1>UniResto</h1>
+      <p>Restaurant Universitaire — Tunisie</p>
+    </div>
+
+    <!-- Sélecteur de Rôle -->
+    <div class="role-switcher">
+      <button type="button" class="role-btn active" id="btnRoleEtudiant" onclick="selectRole('ETUDIANT')">
+        🎓 Étudiant
+      </button>
+      <button type="button" class="role-btn" id="btnRoleAdmin" onclick="selectRole('ADMIN')">
+        🛡️ Administrateur
+      </button>
+    </div>
+
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <input type="hidden" id="selectedRole" value="ETUDIANT">
+
+      <div class="form-group">
+        <label class="form-label" for="email">Adresse e-mail</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">📧</span>
+          <input type="email" id="email" class="form-control" placeholder="exemple@etudiant.tn" required autocomplete="email">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Mot de passe</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-login-submit" id="btnSubmit">
+        Se connecter →
+      </button>
+    </form>
+
+    <!-- Comptes démo rapides -->
+    <div class="demo-accounts">
+      <p>💡 Remplissage rapide démo :</p>
+      <div class="demo-btn-group">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="fillDemo('sami.trabelsi@etudiant.tn', 'password', 'ETUDIANT')">
+          🎓 Étudiant (Sami)
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="fillDemo('admin@uniresto.tn', 'admin123', 'ADMIN')">
+          🛡️ Administrateur
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let currentRole = 'ETUDIANT';
+
+    function selectRole(role) {
+      currentRole = role;
+      document.getElementById('selectedRole').value = role;
+      const btnEtu = document.getElementById('btnRoleEtudiant');
+      const btnAdm = document.getElementById('btnRoleAdmin');
+      if (role === 'ETUDIANT') {
+        btnEtu.classList.add('active'); btnAdm.classList.remove('active');
+        document.getElementById('email').placeholder = 'exemple@etudiant.tn';
+      } else {
+        btnAdm.classList.add('active'); btnEtu.classList.remove('active');
+        document.getElementById('email').placeholder = 'admin@uniresto.tn';
+      }
+    }
+
+    function fillDemo(email, pass, role) {
+      selectRole(role);
+      document.getElementById('email').value = email;
+      document.getElementById('password').value = pass;
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const role     = document.getElementById('selectedRole').value;
+      const btn      = document.getElementById('btnSubmit');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Connexion en cours...';
+
+      try {
+        const user = await API.login(email, password, role);
+        UI.toast(`Bienvenue ${user.prenom} ${user.nom} ! 🎉`, 'success');
+        sessionStorage.setItem('uniresto_user', JSON.stringify(user));
+        setTimeout(() => {
+          window.location.href = user.role === 'ADMIN' ? 'pages/admin.html' : 'pages/student.html';
+        }, 700);
+      } catch (err) {
+        UI.toast(err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'Se connecter →';
+      }
+    }
+
+    // Auto-redirect if already logged in
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const user = await API.getMe();
+        if (user && user.role) {
+          window.location.href = user.role === 'ADMIN' ? 'pages/admin.html' : 'pages/student.html';
+        }
+      } catch { /* Not logged in */ }
+    });
+  </script>
+</body>
+</html>
